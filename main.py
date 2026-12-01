@@ -94,3 +94,51 @@ def load_data():
                 marks = [float(m) for m in row[2:]]
                 students[roll] = [name, marks]
     print(f"Loaded {len(students)} student records from '{FILE_NAME}'.")
+
+
+def calculate_student_average(roll):
+    """Return the average marks of a single student."""
+    marks = students[roll][1]
+    return sum(marks) / len(marks)
+
+
+def calculate_subject_average(subject_index):
+    """Return the class average for a specific subject index."""
+    total = 0.0
+    for roll in students:
+        total += students[roll][1][subject_index]
+    return total / len(students)
+
+
+def assign_grade(avg):
+    """Return letter grade based on average marks."""
+    if avg >= 90:
+        return "A"
+    elif avg >= 75:
+        return "B"
+    elif avg >= 60:
+        return "C"
+    elif avg >= 40:
+        return "D"
+    else:
+        return "F"
+
+
+def view_all_students():
+    """Display all students along with their average marks and grade."""
+    print(f"\n{'Roll No':<14} {'Name':<22} {'Average':<10} {'Grade'}")
+    print("-" * 54)
+    for roll, data in students.items():
+        name = data[0]
+        avg = calculate_student_average(roll)
+        grade = assign_grade(avg)
+        print(f"{roll:<14} {name:<22} {avg:<10.2f} {grade}")
+
+
+def view_subject_averages():
+    """Display class average for each subject."""
+    print("\nSubject-Wise Class Averages:")
+    print("-" * 32)
+    for i, subject in enumerate(SUBJECTS):
+        avg = calculate_subject_average(i)
+        print(f"{subject:<16}: {avg:.2f}")
