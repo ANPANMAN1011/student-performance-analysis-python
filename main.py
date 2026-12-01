@@ -142,3 +142,119 @@ def view_subject_averages():
     for i, subject in enumerate(SUBJECTS):
         avg = calculate_subject_average(i)
         print(f"{subject:<16}: {avg:.2f}")
+
+
+def show_top_and_lowest():
+    """Identify and display the highest and lowest scoring students."""
+    best_roll = None
+    lowest_roll = None
+
+    for roll in students:
+        avg = calculate_student_average(roll)
+        if best_roll is None or avg > calculate_student_average(best_roll):
+            best_roll = roll
+        if lowest_roll is None or avg < calculate_student_average(lowest_roll):
+            lowest_roll = roll
+
+    print(f"\nHighest Performer : {students[best_roll][0]} ({best_roll}) - {calculate_student_average(best_roll):.2f}")
+    print(f"Lowest Performer  : {students[lowest_roll][0]} ({lowest_roll}) - {calculate_student_average(lowest_roll):.2f}")
+
+
+def show_weak_subjects():
+    """Display subjects where the class average is below 60."""
+    print("\nWeak Subjects (Class Average < 60):")
+    found = False
+    for i, subject in enumerate(SUBJECTS):
+        avg = calculate_subject_average(i)
+        if avg < 60:
+            print(f"  - {subject}: {avg:.2f}")
+            found = True
+    if not found:
+        print("  None. All subjects have a class average of 60 or above.")
+
+
+def show_student_summary():
+    """Display detailed subject-wise report for a single student."""
+    roll = input("Enter Roll Number: ").strip().upper()
+    if roll not in students:
+        print("Roll number not found.")
+        return
+
+    name, marks = students[roll]
+    print(f"\n--- Performance Summary: {name} ({roll}) ---")
+    for i, subject in enumerate(SUBJECTS):
+        status = "Pass" if marks[i] >= 40 else "Fail"
+        print(f"  {subject:<15}: {marks[i]:<6.1f} [{status}]")
+
+    avg = calculate_student_average(roll)
+    print("-" * 40)
+    print(f"  Overall Average : {avg:.2f}")
+    print(f"  Final Grade     : {assign_grade(avg)}")
+
+
+def show_class_summary():
+    """Display overall class statistics, top/bottom performers, and weak subjects."""
+    total_avg = 0.0
+    passed_count = 0
+
+    for roll in students:
+        avg = calculate_student_average(roll)
+        total_avg += avg
+        if avg >= 40:
+            passed_count += 1
+
+    print("\n========== CLASS PERFORMANCE SUMMARY ==========")
+    print(f"Total Students   : {len(students)}")
+    print(f"Class Average    : {total_avg / len(students):.2f}")
+    print(f"Passed Students  : {passed_count} / {len(students)}")
+    show_top_and_lowest()
+    show_weak_subjects()
+
+
+def main():
+    """Run the main menu-driven interface."""
+    load_data()
+    while True:
+        print("\n===== STUDENT PERFORMANCE ANALYSIS SYSTEM =====")
+        print("1. Add new student")
+        print("2. Update student marks")
+        print("3. View all students & grades")
+        print("4. View subject-wise averages")
+        print("5. View top & lowest performers")
+        print("6. View weak subjects")
+        print("7. Individual student summary")
+        print("8. Overall class summary")
+        print("9. Save data to CSV")
+        print("0. Exit")
+
+        choice = input("Enter your choice (0-9): ").strip()
+
+        if choice == "0":
+            print("Exiting system. Thank you!")
+            break
+        elif choice == "1":
+            add_student()
+        elif choice not in ["2", "3", "4", "5", "6", "7", "8", "9"]:
+            print("Invalid choice. Please enter a number between 0 and 9.")
+        elif len(students) == 0:
+            print("No student records found. Please add a student first (Option 1).")
+        elif choice == "2":
+            update_marks()
+        elif choice == "3":
+            view_all_students()
+        elif choice == "4":
+            view_subject_averages()
+        elif choice == "5":
+            show_top_and_lowest()
+        elif choice == "6":
+            show_weak_subjects()
+        elif choice == "7":
+            show_student_summary()
+        elif choice == "8":
+            show_class_summary()
+        elif choice == "9":
+            save_data()
+
+
+if __name__ == "__main__":
+    main()
